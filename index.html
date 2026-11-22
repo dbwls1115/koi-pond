@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="81b5165e8dcf">
+<meta name="build" content="dbb7a57f183f">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="연못을 눌러 잉어에게 먹이를 주고, 31가지 품종의 잉어를 키우며 이름을 지어 주세요.">
 <meta property="og:title" content="달밤 잉어 연못">
@@ -2163,11 +2163,14 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     setMenu(false);
     const n = koi.length;
     const data = { title: '달밤 잉어 연못', text: `내 연못에 잉어 ${n}마리가 살고 있어요. 같이 먹이 주러 와요!`, url: SITE_URL };
+    // Google Analytics (website only): one 'share' event per press, with how it ended in 'method'
+    const track = method => { try { if (typeof window.gtag === 'function') window.gtag('event', 'share', { method, content_type: 'pond', item_id: 'koi-pond' }); } catch (e) {} };
     if (navigator.share && !(window.claude && window.claude.use)) {
-      try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.share(data); track('share_sheet'); return; }
+      catch (e) { if (e && e.name === 'AbortError') { track('share_sheet_cancelled'); return; } }
     }
-    if (await copyText(SITE_URL)) toast('연못 링크를 복사했어요. 원하는 곳에 붙여 넣어 주세요');
-    else toast(`연못 주소: ${SITE_URL.replace('https://', '')}`);
+    if (await copyText(SITE_URL)) { track('copy_link'); toast('연못 링크를 복사했어요. 원하는 곳에 붙여 넣어 주세요'); }
+    else { track('show_link'); toast(`연못 주소: ${SITE_URL.replace('https://', '')}`); }
   });
 
   // ================= boot =================
