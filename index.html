@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="dbb7a57f183f">
+<meta name="build" content="95e92a9f45ad">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="연못을 눌러 잉어에게 먹이를 주고, 31가지 품종의 잉어를 키우며 이름을 지어 주세요.">
 <meta property="og:title" content="달밤 잉어 연못">
@@ -179,6 +179,30 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
 .update.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .update button { min-height: 38px; padding: 0 16px; border-radius: 999px; background: var(--cream); color: #1a2226; font-weight: 700; }
 .update .x { min-height: 38px; width: 38px; padding: 0; background: none; color: var(--muted); font-weight: 400; font-size: 18px; }
+/* first-visit checklist: three small goals that walk a newcomer through the pond */
+.quest { position: fixed; z-index: 6; left: calc(14px + env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  width: min(250px, calc(100vw - 28px)); padding: 12px 12px 12px 14px; border-radius: 18px; background: var(--glass-strong);
+  transition: opacity .3s, transform .3s; }
+.quest[hidden] { display: none !important; }
+.quest.tuck, .quest.bye { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.q-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.q-head b { font-family: var(--display); font-size: 15.5px; }
+.q-head .n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: auto; }
+.q-x { width: 30px; height: 30px; border-radius: 50%; color: var(--muted); font-size: 18px; line-height: 1; }
+.q-x:hover { background: rgba(241, 234, 217, 0.1); color: var(--cream); }
+.quest ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.quest li { display: flex; align-items: center; gap: 9px; font-size: 13.5px; line-height: 1.35; transition: color .25s; }
+.quest li .qc { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(241, 234, 217, 0.45); display: grid; place-items: center; transition: background .25s, border-color .25s, transform .25s; }
+.quest li .qc svg { width: 12px; height: 12px; opacity: 0; transition: opacity .2s; }
+.quest li.done { color: var(--muted); }
+.quest li.done .qc { background: #c4512f; border-color: #c4512f; color: #fff6ec; transform: scale(1.08); }
+.quest li.done .qc svg { opacity: 1; }
+.quest li.now { color: var(--cream); font-weight: 700; }
+.q-gift { margin: 8px 0 0; font-size: 12px; color: var(--gold); }
+.quest.all .q-gift { color: var(--cream); font-weight: 700; }
+@keyframes nudge { 0%, 100% { box-shadow: 0 12px 30px rgba(0,0,0,.35), 0 0 0 0 rgba(224, 178, 79, 0.55); } 50% { box-shadow: 0 12px 30px rgba(0,0,0,.35), 0 0 0 9px rgba(224, 178, 79, 0); } }
+.family.nudge { animation: nudge 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .family.nudge { animation: none; box-shadow: 0 0 0 2px var(--gold); } }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast b { font-family: var(--display); color: var(--gold); }
 .toast.news { background: linear-gradient(120deg, rgba(14, 44, 60, 0.94), rgba(30, 24, 60, 0.94)); box-shadow: 0 0 0 1px rgba(143, 233, 255, 0.45), 0 0 24px rgba(120, 230, 255, 0.35); }
@@ -452,6 +476,15 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
   </div>
   <ul class="dex-grid" id="dexGrid"></ul>
 </section>
+<aside class="quest glass" id="quest" hidden aria-label="처음 온 사람을 위한 할 일">
+  <div class="q-head"><b>연못에 온 걸 환영해요</b><span class="n" id="questN">0/3</span><button type="button" class="q-x" id="questX" aria-label="할 일 숨기기">×</button></div>
+  <ol>
+    <li data-s="feed"><span class="qc"><svg viewBox="0 0 14 14" fill="none"><path d="M3 7.2l2.6 2.6L11 4.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>연못을 눌러 잉어에게 밥 주기</li>
+    <li data-s="name"><span class="qc"><svg viewBox="0 0 14 14" fill="none"><path d="M3 7.2l2.6 2.6L11 4.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>잉어를 눌러 이름 지어 주기</li>
+    <li data-s="dex"><span class="qc"><svg viewBox="0 0 14 14" fill="none"><path d="M3 7.2l2.6 2.6L11 4.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>메뉴(☰)에서 도감 열어 보기</li>
+  </ol>
+  <p class="q-gift" id="questGift">🎁 다 하면 선물로 잉어 한 마리</p>
+</aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <button class="family add menu-item glass" id="newBtn" aria-label="새 잉어 들이기">
@@ -1252,6 +1285,7 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
       target.gone = true;
       k.full = Math.min(10, k.full + 0.8);
       k.eaten++; eatenTotal++; minePending++;
+      questDone('feed');
       k.size = Math.min(MAX_SIZE, k.size + 0.004 * (MAX_SIZE - k.size) / (MAX_SIZE - 0.55));
       k.gulp = 1;
       if (k.g.kind === 'eel') k.zap = 0.5;
@@ -1915,6 +1949,7 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     markOnly(k, 2.5);
     closeCard();
     uiDirty = true; saveDirty = true;
+    questDone('name');
   });
 
   // only one koi is ever pointed out at a time: marking a new one clears the old
@@ -2175,7 +2210,8 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
 
   // ================= boot =================
   resize();
-  if (!load()) seed();
+  const freshPond = !load();
+  if (freshPond) seed();
   koi.forEach(addRow);
   initAmbient();
   // ---- shared: everyone's food count and who is here now ----
@@ -2563,7 +2599,7 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     }
   }
   $('dexTabs').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; dexTab = b.dataset.k; renderDex(); });
-  function openDex() { setMenu(false); setDrawer(false); renderDex(); $('dex').hidden = false; }
+  function openDex() { setMenu(false); setDrawer(false); renderDex(); $('dex').hidden = false; questDone('dex'); }
   function closeDex() { $('dex').hidden = true; dexFresh.clear(); dexBadge(); }
   $('dexBtn').addEventListener('click', openDex);
   $('dexClose').addEventListener('click', closeDex);
@@ -2571,6 +2607,60 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
   // everyone already swimming counts as met (quietly, no NEW tags for old friends)
   for (const k of koi) meet(k.g);
   dexFresh.clear(); dexBadge();
+
+  // ================= first-visit goals: feed, name, open the guide → a gift koi =================
+  // Shown only to people whose pond is brand new (most of them arrive from social apps and used to leave in ~30 s).
+  // Each step and the finish are sent to Google Analytics (website only) so the effect can be measured.
+  const QUEST_STORE = 'koi-quest-v1', QUEST_STEPS = ['feed', 'name', 'dex'];
+  let quest = null;
+  try { quest = JSON.parse(localStorage.getItem(QUEST_STORE) || 'null'); } catch (e) { quest = null; }
+  const ga = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) {} };
+  function saveQuest() { try { localStorage.setItem(QUEST_STORE, JSON.stringify(quest)); } catch (e) {} }
+  function renderQuest() {
+    if (!quest) return;
+    const box = $('quest');
+    const next = QUEST_STEPS.find(s => !quest.done.includes(s));
+    for (const li of box.querySelectorAll('li')) { const s = li.dataset.s; li.classList.toggle('done', quest.done.includes(s)); li.classList.toggle('now', s === next); }
+    $('questN').textContent = `${quest.done.length}/3`;
+    // point at the menu once only the guide step is left
+    $('menuBtn').classList.toggle('nudge', next === 'dex' && !quest.end);
+  }
+  function questDone(step) {
+    if (!quest || quest.end || quest.done.includes(step)) return;
+    quest.done.push(step); saveQuest(); renderQuest();
+    ga('onboard_step', { step, step_number: quest.done.length });
+    if (quest.done.length < QUEST_STEPS.length) return;
+    quest.end = 'complete'; saveQuest();
+    ga('tutorial_complete', { seconds: Math.round((Date.now() - quest.start) / 1000) });
+    const box = $('quest');
+    box.classList.add('all'); $('questGift').textContent = '🎉 다 했어요! 선물 잉어가 왔어요';
+    $('menuBtn').classList.remove('nudge');
+    setTimeout(() => { if (koi.length < MAX_KOI) adoptKoi(); }, 900);
+    setTimeout(() => { box.classList.add('bye'); setTimeout(() => { box.hidden = true; }, 400); }, 4200);
+  }
+  $('questX').addEventListener('click', () => {
+    if (!quest) return;
+    quest.end = 'dismissed'; saveQuest();
+    ga('onboard_dismiss', { done: quest.done.length });
+    $('menuBtn').classList.remove('nudge');
+    $('quest').hidden = true;
+  });
+  function startQuest() {
+    if (quest && quest.end) return;
+    if (!quest) {
+      if (!freshPond) return;            // people who already have a pond skip it
+      quest = { start: Date.now(), done: [] }; saveQuest();
+      ga('tutorial_begin');
+    }
+    $('quest').hidden = false;
+    renderQuest();
+    // step out of the way while a koi card, the family list or the guide is open
+    setInterval(() => {
+      const busy = !card.hidden || drawer.classList.contains('open') || !$('dex').hidden || !$('shot').hidden;
+      $('quest').classList.toggle('tuck', busy);
+    }, 250);
+  }
+  setTimeout(startQuest, 1800);
 
   // ---- tell people when a newer version of the website is out ----
   (() => {
