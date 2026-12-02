@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="b82be11fc497">
+<meta name="build" content="5f11739c17a3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="연못을 눌러 잉어에게 밥을 주고 이름을 지어 주세요. 41종 도감을 채우다 보면 아주 드물게 메기와 전기뱀장어도 만날 수 있어요.">
+<meta name="description" content="연못을 눌러 잉어에게 먹이를 주고, 31가지 품종의 잉어를 키우며 이름을 지어 주세요.">
 <meta property="og:title" content="달밤 잉어 연못">
-<meta property="og:description" content="잉어에게 밥 주고 이름 지어 주기. 41종 도감을 채우다 보면 아주 드물게 메기와 전기뱀장어도 나타나요.">
+<meta property="og:description" content="연못을 눌러 잉어에게 먹이를 주고, 잉어를 키우며 이름을 지어 주세요.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://moon-night-koi-pond.vercel.app/">
 <meta property="og:site_name" content="달밤 잉어 연못">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="달빛이 비친 연못을 도는 잉어 두 마리">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="달밤 잉어 연못">
-<meta name="twitter:description" content="잉어에게 밥 주고 이름 지어 주기. 41종 도감을 채우다 보면 아주 드물게 메기와 전기뱀장어도 나타나요.">
+<meta name="twitter:description" content="연못을 눌러 잉어에게 먹이를 주고, 잉어를 키우며 이름을 지어 주세요.">
 <meta name="twitter:image" content="https://moon-night-koi-pond.vercel.app/icon-v2.jpg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0d3a2e">
@@ -365,6 +365,11 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
 .dex-bar { flex: 1; height: 6px; border-radius: 3px; background: rgba(241, 234, 217, 0.12); overflow: hidden; }
 .dex-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), #f0d58a); border-radius: 3px; transition: width .6s; }
 .dex-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.dex-tabs button.full { color: var(--gold); box-shadow: inset 0 0 0 1px rgba(224, 178, 79, 0.55); }
+.dex-tabs button.full[aria-pressed="true"] { background: var(--gold); color: #1a2226; box-shadow: none; }
+.dex-goal { margin: 0; font-size: 12px; color: var(--muted); }
+.dex-goal b { color: var(--gold); font-weight: 700; }
+.dex-goal.won { color: var(--cream); }
 .dex-tabs button { flex: none; font-size: 13px; padding: 6px 12px; border-radius: 999px; color: var(--muted); background: rgba(241, 234, 217, 0.06); }
 .dex-tabs button[aria-pressed="true"] { background: var(--cream); color: #1a2226; font-weight: 700; }
 .dex-grid { list-style: none; margin: 0; padding: 6px 12px 16px; overflow-y: auto; flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-content: start; }
@@ -472,6 +477,7 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     <div class="dex-top"><h2 id="dexTitle">잉어 도감</h2>
       <button class="close" id="dexClose" aria-label="닫기"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     <div class="dex-prog"><span><b id="dexGot">0</b> / <span id="dexAll">0</span>종 만남</span><div class="dex-bar"><i id="dexBar"></i></div></div>
+    <p class="dex-goal" id="dexGoal"></p>
     <div class="dex-tabs" id="dexTabs"></div>
   </div>
   <ul class="dex-grid" id="dexGrid"></ul>
@@ -524,7 +530,7 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
       <button type="button" class="ghost" id="selAll">모두 선택</button>
       <button type="button" class="go" id="selGo" disabled>내보내기</button>
     </div>
-    <p class="adopt-note">칸을 누르면 연못에서 그 잉어에 점선 원이 생겨요. 새 잉어는 메뉴(☰)의 새 잉어로 들일 수 있어요.</p>
+    <p class="adopt-note">칸을 누르면 연못에서 그 잉어를 찾아 줘요. + 버튼으로 새 잉어를 들일 수 있어요.</p>
     <button type="button" class="reset" id="resetBtn">연못 처음부터 다시 시작</button>
   </div>
 </aside>
@@ -1709,8 +1715,11 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     for (let i = 0; i < 8; i++) { const an = a + i * Math.PI / 4, rr = i % 2 ? r * 0.22 : r; ctx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); }
     ctx.closePath(); ctx.fill();
   }
-  function shineEnv(k) { const age = SHINE_LEN - k.shine; return { age, env: Math.max(0, Math.min(1, age / 0.5) * Math.min(1, k.shine / 1)) }; }
+  function shineEnv(k) {
+    if (k.shine <= 0 && k.g.moon) { const t = performance.now() / 1000; return { age: t, env: 0.55 + 0.15 * Math.sin(t * 1.3) }; }
+    const age = SHINE_LEN - k.shine; return { age, env: Math.max(0, Math.min(1, age / 0.5) * Math.min(1, k.shine / 1)) }; }
   function shineRGB(k) {
+    if (k.g.moon) return '255, 228, 150';
     const special = /푸른|알비노/.test(k.g.label);
     return k.g.kind === 'eel' ? (special ? '120, 225, 255' : '200, 255, 150') : (special ? '255, 240, 205' : '165, 240, 255');
   }
@@ -1753,7 +1762,7 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     ctx.restore();
   }
   function drawTags(t) {
-    for (const k of koi) if (k.shine > 0) drawShineStars(k, t);
+    for (const k of koi) if (k.shine > 0 || k.g.moon) drawShineStars(k, t);
     for (const k of koi) {
       const selected = k.sel > 0 || k === cardKoi;
       if (selected) {
@@ -2546,10 +2555,45 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     if (!DEX.some(d => d.key === key) || dex[key]) return false;
     dex[key] = { t: Date.now(), g };
     dexFresh.add(key); saveDex(); dexBadge();
+    setTimeout(checkDexRewards, 2600);
     return true;
   }
+  // ---- rewards: finish a whole tier → a gift koi; finish all 41 → the one-of-a-kind 달빛 잉어 ----
+  const WON_STORE = 'koi-dex-won-v1';
+  let dexWon = { tiers: [], moon: false };
+  try { dexWon = Object.assign(dexWon, JSON.parse(localStorage.getItem(WON_STORE) || '{}')); } catch (e) {}
+  function saveWon() { try { localStorage.setItem(WON_STORE, JSON.stringify(dexWon)); } catch (e) {} }
+  const tierFull = t => DEX.filter(d => d.tier === t).every(d => dex[d.key]);
+  function makeMoonKoi() {
+    const g = { breed: '달빛 잉어', label: '달빛 잉어', base: '#eef0f6', spots: [], net: null, doitsu: null, metal: true, fin: '#f6f1e3', finBase: null, ginrin: true, longFin: true, seed: Math.random() * 100, tier: 3, moon: true };
+    for (let i = 0; i < 5; i++) g.spots.push({ s: rand(1, 9.5), o: rand(-0.45, 0.45), r: rand(0.35, 0.6), c: '#ecd28c', e: rand(0.7, 0.95), rot: rand(-0.5, 0.5) });
+    g.spots.push({ s: 0.7, o: 0, r: 0.5, c: '#f3dc9a', e: 0.9, rot: 0 });
+    return g;
+  }
+  function giftKoi(g, msg) {
+    // the moon koi always gets in; an ordinary gift needs a free spot
+    if (koi.length >= MAX_KOI && !(g && g.moon)) { toast(msg.replace('선물로 잉어 한 마리가 왔어요', '연못이 꽉 차서 선물 잉어는 못 들어왔어요'), 4200); return; }
+    const k = makeKoi(g || makeGenome(), rand(0.7, 1.1));
+    koi.push(k); addRow(k); markOnly(k, 4); k.shine = SHINE_LEN;
+    ripples.push({ x: k.seg[0].x, y: k.seg[0].y, t: 0, life: 1.8, r: 70 * scale, str: 1.3 });
+    plop(); toast(msg, 4200); saveDirty = true; updateUI();
+  }
+  function checkDexRewards() {
+    for (const t of [0, 1, 2, 3]) {
+      if (dexWon.tiers.includes(t) || !tierFull(t)) continue;
+      dexWon.tiers.push(t); saveWon();
+      try { if (typeof window.gtag === 'function') window.gtag('event', 'dex_tier_complete', { tier: TIERS[t] }); } catch (e) {}
+      giftKoi(null, `🏅 <b>${TIERS[t]}</b> 도감 완성! 선물로 잉어 한 마리가 왔어요`);
+      return setTimeout(checkDexRewards, 4600); // one celebration at a time
+    }
+    if (!dexWon.moon && DEX.every(d => dex[d.key])) {
+      dexWon.moon = true; saveWon();
+      try { if (typeof window.gtag === 'function') window.gtag('event', 'dex_complete'); } catch (e) {}
+      giftKoi(makeMoonKoi(), '🌕 도감을 모두 채웠어요! <b>달빛 잉어</b>가 연못을 찾아왔어요');
+    }
+  }
   // starting the pond over also starts the guide over, with the three new koi already in it
-  function resetDex() { dex = {}; dexFresh.clear(); for (const k of koi) meet(k.g); dexFresh.clear(); saveDex(); dexBadge(); }
+  function resetDex() { dexWon = { tiers: [], moon: false }; saveWon(); dex = {}; dexFresh.clear(); for (const k of koi) meet(k.g); dexFresh.clear(); saveDex(); dexBadge(); }
   function dexBadge() { const n = dexFresh.size, el = $('dexN'); el.hidden = !n; el.textContent = n; }
   // a stand-in fish for kinds not met yet, drawn as a dark shadow
   const sampleCache = {};
@@ -2577,10 +2621,15 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     const got = DEX.filter(d => dex[d.key]).length;
     $('dexGot').textContent = got; $('dexAll').textContent = DEX.length;
     $('dexBar').style.width = (got / DEX.length * 100).toFixed(1) + '%';
+    const goal = $('dexGoal');
+    goal.classList.toggle('won', got === DEX.length);
+    goal.innerHTML = got === DEX.length ? '🌕 도감 완성! 달빛 잉어가 연못에서 헤엄치고 있어요'
+      : '등급 하나를 다 모으면 <b>선물 잉어</b>, 41종을 모두 모으면 <b>달빛 잉어</b>가 찾아와요';
     $('dexTabs').innerHTML = DEX_TABS.map(([k, n]) => {
       const list = k === 'all' ? DEX : DEX.filter(d => String(d.tier) === k);
       const have = list.filter(d => dex[d.key]).length;
-      return `<button type="button" data-k="${k}" aria-pressed="${dexTab === k}">${n} ${have}/${list.length}</button>`;
+      const full = k !== 'all' && have === list.length;
+      return `<button type="button" data-k="${k}" class="${full ? 'full' : ''}" aria-pressed="${dexTab === k}">${full ? '🏅 ' + n + ' 완성' : `${n} ${have}/${list.length}`}</button>`;
     }).join('');
     const grid = $('dexGrid'); grid.innerHTML = '';
     for (const d of DEX) {
@@ -2714,7 +2763,7 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     ctx.clearRect(0, 0, W, H);
     for (const k of koi) updateKoi(k, dt, t);
     const order = [...koi].sort((a, b) => a.size - b.size);
-    for (const k of koi) if (k.shine > 0) drawShineHalo(k, t);
+    for (const k of koi) if (k.shine > 0 || k.g.moon) drawShineHalo(k, t);
     for (const k of order) drawKoi(ctx, k, scale, true, t);
     drawPellets(dt, t);
     drawWeeds(dt, t);
