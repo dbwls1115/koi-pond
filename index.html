@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="95e92a9f45ad">
+<meta name="build" content="b82be11fc497">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="연못을 눌러 잉어에게 먹이를 주고, 31가지 품종의 잉어를 키우며 이름을 지어 주세요.">
+<meta name="description" content="연못을 눌러 잉어에게 밥을 주고 이름을 지어 주세요. 41종 도감을 채우다 보면 아주 드물게 메기와 전기뱀장어도 만날 수 있어요.">
 <meta property="og:title" content="달밤 잉어 연못">
-<meta property="og:description" content="연못을 눌러 잉어에게 먹이를 주고, 잉어를 키우며 이름을 지어 주세요.">
+<meta property="og:description" content="잉어에게 밥 주고 이름 지어 주기. 41종 도감을 채우다 보면 아주 드물게 메기와 전기뱀장어도 나타나요.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://moon-night-koi-pond.vercel.app/">
 <meta property="og:site_name" content="달밤 잉어 연못">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="달빛이 비친 연못을 도는 잉어 두 마리">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="달밤 잉어 연못">
-<meta name="twitter:description" content="연못을 눌러 잉어에게 먹이를 주고, 잉어를 키우며 이름을 지어 주세요.">
+<meta name="twitter:description" content="잉어에게 밥 주고 이름 지어 주기. 41종 도감을 채우다 보면 아주 드물게 메기와 전기뱀장어도 나타나요.">
 <meta name="twitter:image" content="https://moon-night-koi-pond.vercel.app/icon-v2.jpg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0d3a2e">
@@ -388,7 +388,7 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
 
 <canvas id="water" aria-hidden="true"></canvas>
 <div id="paper" aria-hidden="true"></div>
-<canvas id="scene" role="img" aria-label="정원 연못. 물을 누르면 먹이를 주고, 잉어를 누르면 이름을 지어 줄 수 있습니다."></canvas>
+<canvas id="scene" role="img" aria-label="연잎 연못. 물을 누르면 밥을 주고, 잉어를 누르면 이름을 지어 줄 수 있어요."></canvas>
 
 <button class="family menu glass" id="menuBtn" aria-expanded="false" aria-label="메뉴 열기">
   <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
@@ -465,7 +465,7 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
   <div class="stat" id="liveStat" hidden title="지금 이 연못을 열어 둔 사람 수예요"><small><i class="live-dot"></i>밥 주는 사람</small><b><em id="liveN" style="font-style:normal">1</em><span>명</span></b></div>
 </div>
 
-<div class="hint" id="hint">연못을 클릭해서 잉어에게 밥을 주세요</div>
+<div class="hint" id="hint">연못을 눌러 잉어에게 밥을 주세요</div>
 <div class="update glass" id="updateBar" role="status" aria-live="polite"><span>연못이 새로워졌어요</span><button type="button" id="updateGo">새로고침</button><button type="button" class="x" id="updateX" aria-label="나중에">×</button></div>
 <section class="dex glass" id="dex" hidden role="dialog" aria-labelledby="dexTitle">
   <div class="dex-head">
@@ -517,14 +517,14 @@ body:not(.menu-open) .menu-item { opacity: 0; visibility: hidden; pointer-events
     <button class="close" id="drawerClose" aria-label="닫기"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
   </div>
   <ul class="list" id="list"></ul>
-  <p class="empty" id="emptyRow" hidden>연못이 비었어요. 왼쪽 위 + 버튼으로 잉어를 들여 보세요.</p>
+  <p class="empty" id="emptyRow" hidden>연못이 비었어요. 메뉴(☰)의 새 잉어로 잉어를 들여 보세요.</p>
   <div class="drawer-foot">
     <div class="selbar" id="selBar">
       <span class="count" id="selCount"><b>0</b>마리 선택</span>
       <button type="button" class="ghost" id="selAll">모두 선택</button>
       <button type="button" class="go" id="selGo" disabled>내보내기</button>
     </div>
-    <p class="adopt-note">칸을 누르면 연못에서 그 잉어를 찾아 줘요. + 버튼으로 새 잉어를 들일 수 있어요.</p>
+    <p class="adopt-note">칸을 누르면 연못에서 그 잉어에 점선 원이 생겨요. 새 잉어는 메뉴(☰)의 새 잉어로 들일 수 있어요.</p>
     <button type="button" class="reset" id="resetBtn">연못 처음부터 다시 시작</button>
   </div>
 </aside>
